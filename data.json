@@ -1,0 +1,7 @@
+{
+  "leads": [
+    { "nome": "La Belle", "email": "", "whatsapp": "(67) 99975-8403", "segmento": "Estética", "cidade": "Dourados-MS", "status": "coletado", "emailEnviado": false, "dataColeta": "2026-05-23" },
+    { "nome": "Nayharademacedo", "email": "nayharademacedo@gmail.com", "whatsapp": "", "segmento": "Estética", "cidade": "Dourados-MS", "status": "coletado", "emailEnviado": true, "dataColeta": "2026-05-23" }
+  ],
+  "ultimaAtualizacao": "2026-05-23T12:00:00"
+}

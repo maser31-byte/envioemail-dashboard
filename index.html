@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Clinica Flow — Painel de Leads</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background: #0f1117;
+      color: #e2e8f0;
+      min-height: 100vh;
+      padding: 32px 24px;
+    }
+
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 32px;
+    }
+
+    header h1 {
+      font-size: 22px;
+      font-weight: 700;
+      color: #fff;
+    }
+
+    header h1 span {
+      color: #7c3aed;
+    }
+
+    #ultima-atualizacao {
+      font-size: 13px;
+      color: #64748b;
+    }
+
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 16px;
+      margin-bottom: 32px;
+    }
+
+    .card {
+      background: #1e2130;
+      border: 1px solid #2d3148;
+      border-radius: 12px;
+      padding: 24px;
+    }
+
+    .card .label {
+      font-size: 13px;
+      color: #64748b;
+      margin-bottom: 8px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .card .value {
+      font-size: 38px;
+      font-weight: 700;
+      color: #fff;
+    }
+
+    .card .value.purple { color: #a78bfa; }
+    .card .value.green  { color: #34d399; }
+    .card .value.blue   { color: #60a5fa; }
+    .card .value.orange { color: #fb923c; }
+
+    .card .sub {
+      font-size: 12px;
+      color: #475569;
+      margin-top: 6px;
+    }
+
+    .progress-bar {
+      background: #2d3148;
+      border-radius: 99px;
+      height: 6px;
+      margin-top: 12px;
+      overflow: hidden;
+    }
+
+    .progress-bar .fill {
+      height: 100%;
+      border-radius: 99px;
+      background: linear-gradient(90deg, #7c3aed, #a78bfa);
+      transition: width 0.6s ease;
+    }
+
+    .section-title {
+      font-size: 15px;
+      font-weight: 600;
+      color: #94a3b8;
+      margin-bottom: 16px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid #1e2130;
+    }
+
+    .table-wrap {
+      background: #1e2130;
+      border: 1px solid #2d3148;
+      border-radius: 12px;
+      overflow: hidden;
+      margin-bottom: 32px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+    }
+
+    thead {
+      background: #161825;
+    }
+
+    th {
+      padding: 12px 16px;
+      text-align: left;
+      color: #64748b;
+      font-weight: 600;
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    td {
+      padding: 12px 16px;
+      border-top: 1px solid #2d3148;
+      color: #cbd5e1;
+    }
+
+    tr:hover td { background: #23293f; }
+
+    .badge {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 99px;
+      font-size: 11px;
+      font-weight: 600;
+    }
+
+    .badge.sim   { background: #064e3b; color: #34d399; }
+    .badge.nao   { background: #1e293b; color: #64748b; }
+    .badge.email { background: #1e1b4b; color: #a78bfa; }
+    .badge.sem   { background: #1e293b; color: #64748b; }
+
+    .filters {
+      display: flex;
+      gap: 12px;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+
+    .filters input, .filters select {
+      background: #1e2130;
+      border: 1px solid #2d3148;
+      border-radius: 8px;
+      color: #e2e8f0;
+      padding: 8px 14px;
+      font-size: 13px;
+      outline: none;
+    }
+
+    .filters input:focus, .filters select:focus {
+      border-color: #7c3aed;
+    }
+
+    .btn-refresh {
+      background: #7c3aed;
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      padding: 8px 18px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      margin-left: auto;
+    }
+
+    .btn-refresh:hover { background: #6d28d9; }
+
+    #empty {
+      text-align: center;
+      padding: 40px;
+      color: #475569;
+      font-size: 14px;
+    }
+
+    .segmento-bar {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 32px;
+    }
+
+    .seg-item {
+      background: #1e2130;
+      border: 1px solid #2d3148;
+      border-radius: 8px;
+      padding: 12px 18px;
+      flex: 1;
+      min-width: 140px;
+    }
+
+    .seg-item .seg-label { font-size: 12px; color: #64748b; margin-bottom: 4px; }
+    .seg-item .seg-val   { font-size: 22px; font-weight: 700; color: #fff; }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>Clinica<span>Flow</span> — Painel de Leads</h1>
+  <span id="ultima-atualizacao">Carregando...</span>
+</header>
+
+<div class="cards">
+  <div class="card">
+    <div class="label">Total de Leads</div>
+    <div class="value purple" id="total-leads">0</div>
+    <div class="sub">coletados pelo scraper</div>
+  </div>
+  <div class="card">
+    <div class="label">Com Email</div>
+    <div class="value blue" id="total-email">0</div>
+    <div class="sub" id="pct-email">0% da base</div>
+    <div class="progress-bar"><div class="fill" id="bar-email" style="width:0%"></div></div>
+  </div>
+  <div class="card">
+    <div class="label">Emails Enviados</div>
+    <div class="value green" id="total-enviados">0</div>
+    <div class="sub" id="pct-enviados">0% dos que têm email</div>
+    <div class="progress-bar"><div class="fill" id="bar-enviados" style="width:0%"></div></div>
+  </div>
+  <div class="card">
+    <div class="label">Sem Email</div>
+    <div class="value orange" id="total-sem-email">0</div>
+    <div class="sub">só telefone/WhatsApp</div>
+  </div>
+</div>
+
+<div class="section-title">Por segmento</div>
+<div class="segmento-bar" id="segmentos"></div>
+
+<div class="section-title">Leads</div>
+
+<div class="filters">
+  <input type="text" id="busca" placeholder="Buscar por nome ou email..." oninput="filtrar()" />
+  <select id="filtro-email" onchange="filtrar()">
+    <option value="todos">Todos</option>
+    <option value="com-email">Com email</option>
+    <option value="sem-email">Sem email</option>
+    <option value="enviado">Email enviado</option>
+    <option value="nao-enviado">Não enviado ainda</option>
+  </select>
+  <select id="filtro-segmento" onchange="filtrar()">
+    <option value="todos">Todos os segmentos</option>
+  </select>
+  <button class="btn-refresh" onclick="carregarDados()">↻ Atualizar</button>
+</div>
+
+<div class="table-wrap">
+  <table>
+    <thead>
+      <tr>
+        <th>#</th>
+        <th>Nome</th>
+        <th>Segmento</th>
+        <th>Cidade</th>
+        <th>Email</th>
+        <th>WhatsApp</th>
+        <th>Email Enviado</th>
+        <th>Data Coleta</th>
+      </tr>
+    </thead>
+    <tbody id="tabela-body">
+      <tr><td colspan="8" id="empty">Carregando dados...</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<script>
+  let todosLeads = [];
+
+  async function carregarDados() {
+    try {
+      const res = await fetch('data.json?t=' + Date.now());
+      const data = await res.json();
+      todosLeads = data.leads || [];
+
+      const ultima = data.ultimaAtualizacao
+        ? new Date(data.ultimaAtualizacao).toLocaleString('pt-BR')
+        : '—';
+      document.getElementById('ultima-atualizacao').textContent = 'Última atualização: ' + ultima;
+
+      atualizarCards();
+      atualizarSegmentos();
+      popularFiltroSegmento();
+      filtrar();
+    } catch (e) {
+      document.getElementById('ultima-atualizacao').textContent = 'Erro ao carregar data.json';
+    }
+  }
+
+  function atualizarCards() {
+    const total     = todosLeads.length;
+    const comEmail  = todosLeads.filter(l => l.email && l.email.trim() !== '').length;
+    const enviados  = todosLeads.filter(l => l.emailEnviado).length;
+    const semEmail  = total - comEmail;
+
+    document.getElementById('total-leads').textContent    = total;
+    document.getElementById('total-email').textContent    = comEmail;
+    document.getElementById('total-enviados').textContent = enviados;
+    document.getElementById('total-sem-email').textContent= semEmail;
+
+    const pctEmail    = total > 0 ? ((comEmail / total) * 100).toFixed(1) : 0;
+    const pctEnviados = comEmail > 0 ? ((enviados / comEmail) * 100).toFixed(1) : 0;
+
+    document.getElementById('pct-email').textContent    = pctEmail + '% da base';
+    document.getElementById('pct-enviados').textContent = pctEnviados + '% dos que têm email';
+    document.getElementById('bar-email').style.width    = pctEmail + '%';
+    document.getElementById('bar-enviados').style.width = pctEnviados + '%';
+  }
+
+  function atualizarSegmentos() {
+    const contagem = {};
+    todosLeads.forEach(l => {
+      const s = l.segmento || 'Outros';
+      contagem[s] = (contagem[s] || 0) + 1;
+    });
+
+    const container = document.getElementById('segmentos');
+    container.innerHTML = '';
+    Object.entries(contagem).sort((a, b) => b[1] - a[1]).forEach(([seg, count]) => {
+      container.innerHTML += `
+        <div class="seg-item">
+          <div class="seg-label">${seg}</div>
+          <div class="seg-val">${count}</div>
+        </div>`;
+    });
+  }
+
+  function popularFiltroSegmento() {
+    const segs = [...new Set(todosLeads.map(l => l.segmento || 'Outros'))].sort();
+    const sel  = document.getElementById('filtro-segmento');
+    sel.innerHTML = '<option value="todos">Todos os segmentos</option>';
+    segs.forEach(s => sel.innerHTML += `<option value="${s}">${s}</option>`);
+  }
+
+  function filtrar() {
+    const busca   = document.getElementById('busca').value.toLowerCase();
+    const fEmail  = document.getElementById('filtro-email').value;
+    const fSeg    = document.getElementById('filtro-segmento').value;
+
+    let lista = todosLeads.filter(l => {
+      const temEmail = l.email && l.email.trim() !== '';
+
+      const matchBusca = !busca ||
+        (l.nome  && l.nome.toLowerCase().includes(busca)) ||
+        (l.email && l.email.toLowerCase().includes(busca));
+
+      const matchEmail =
+        fEmail === 'todos'       ? true :
+        fEmail === 'com-email'   ? temEmail :
+        fEmail === 'sem-email'   ? !temEmail :
+        fEmail === 'enviado'     ? l.emailEnviado :
+        fEmail === 'nao-enviado' ? (temEmail && !l.emailEnviado) : true;
+
+      const matchSeg = fSeg === 'todos' || (l.segmento || 'Outros') === fSeg;
+
+      return matchBusca && matchEmail && matchSeg;
+    });
+
+    renderTabela(lista);
+  }
+
+  function renderTabela(lista) {
+    const tbody = document.getElementById('tabela-body');
+    if (lista.length === 0) {
+      tbody.innerHTML = '<tr><td colspan="8" id="empty">Nenhum lead encontrado.</td></tr>';
+      return;
+    }
+
+    tbody.innerHTML = lista.map((l, i) => {
+      const temEmail = l.email && l.email.trim() !== '';
+      return `
+        <tr>
+          <td style="color:#475569">${i + 1}</td>
+          <td>${l.nome || '—'}</td>
+          <td><span class="badge ${temEmail ? 'email' : 'sem'}">${l.segmento || 'Outros'}</span></td>
+          <td>${l.cidade || '—'}</td>
+          <td>${temEmail ? l.email : '<span style="color:#475569">—</span>'}</td>
+          <td>${l.whatsapp || '<span style="color:#475569">—</span>'}</td>
+          <td><span class="badge ${l.emailEnviado ? 'sim' : 'nao'}">${l.emailEnviado ? 'Sim' : 'Não'}</span></td>
+          <td style="color:#475569">${l.dataColeta || '—'}</td>
+        </tr>`;
+    }).join('');
+  }
+
+  carregarDados();
+</script>
+
+</body>
+</html>
